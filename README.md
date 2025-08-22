@@ -67,6 +67,3 @@ Movie_recommendation_system/
 - Joblib
 - HTML, CSS, JS
 
-## License
-
-MIT License
