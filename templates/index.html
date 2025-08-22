@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Movie Recommendation System</title>
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: #1e272e;
+      color: #ecf0f1;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #f39c12;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: #2f3640;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0px 4px 10px rgba(0,0,0,0.5);
+    }
+    input, button {
+      padding: 10px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+    }
+    input {
+      width: calc(100% - 60px);
+      background: #353b48;
+      color: #ecf0f1;
+      margin-top: 10px;
+    }
+    input:focus {
+      outline: none;
+      border: 2px solid #f39c12;
+    }
+    .clear-btn {
+      width: 40px;
+      margin-left: 5px;
+      margin-top: 10px;
+      background: #e74c3c;
+      color: #fff;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.3s;
+    }
+    .clear-btn:hover {
+      background: #c0392b;
+    }
+    .recommend-btn {
+      margin-top: 10px;
+      width: 100%;
+      background: #f39c12;
+      color: #1e272e;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .recommend-btn:hover {
+      background: #e67e22;
+    }
+    .results {
+      margin-top: 20px;
+    }
+    .movie {
+      background: #353b48;
+      padding: 10px;
+      margin: 8px 0;
+      border-radius: 8px;
+      line-height: 1.6;
+    }
+    .movie b {
+      color: #f39c12;
+    }
+    /* Suggestions dropdown */
+    .suggestions {
+      position: absolute;
+      background: #353b48;
+      border-radius: 8px;
+      width: calc(100% - 20px);
+      max-height: 150px;
+      overflow-y: auto;
+      z-index: 1000;
+    }
+    .suggestion-item {
+      padding: 10px;
+      cursor: pointer;
+    }
+    .suggestion-item:hover {
+      background: #444;
+    }
+    /* Input + Clear button wrapper */
+    .input-group {
+      display: flex;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎬 Movie Recommendation System</h1>
+  <div class="container">
+    <h2>Find Your Next Movie</h2>
+    <div class="input-group">
+      <input type="text" id="movieInput" placeholder="Start typing a movie title..." onkeyup="fetchSuggestions()">
+      <button class="clear-btn" onclick="clearInput()">✕</button>
+    </div>
+    <div id="suggestions" class="suggestions"></div>
+    <button class="recommend-btn" onclick="getRecommendations()">Recommend</button>
+    <div class="results" id="results"></div>
+  </div>
+
+  <script>
+    async function fetchSuggestions() {
+      const query = document.getElementById("movieInput").value;
+      const suggestionsBox = document.getElementById("suggestions");
+      if (query.length < 2) {
+        suggestionsBox.innerHTML = "";
+        return;
+      }
+      const res = await fetch(`/api/suggest?query=${encodeURIComponent(query)}`);
+      const data = await res.json();
+      suggestionsBox.innerHTML = "";
+      data.forEach(movie => {
+        const div = document.createElement("div");
+        div.className = "suggestion-item";
+        div.textContent = movie.title;
+        div.onclick = () => {
+          document.getElementById("movieInput").value = movie.title;
+          suggestionsBox.innerHTML = "";
+        };
+        suggestionsBox.appendChild(div);
+      });
+    }
+
+    async function getRecommendations() {
+      const title = document.getElementById("movieInput").value.trim();
+      const div = document.getElementById("results");
+      div.innerHTML = "";
+
+      if (title === "") return;
+
+      const res = await fetch(`/api/recommend?title=${encodeURIComponent(title)}&k=5`);
+      const data = await res.json();
+
+      if (data.length === 0) {
+        div.innerHTML = "<p>No recommendations found. Try another movie!</p>";
+      } else {
+        data.forEach(movie => {
+          div.innerHTML += `
+            <div class="movie">
+              <b>${movie.title}</b><br>
+              🎭 Genre: ${movie.genres}
+            </div>`;
+        });
+      }
+    }
+
+    function clearInput() {
+      document.getElementById("movieInput").value = "";
+      document.getElementById("suggestions").innerHTML = "";
+      document.getElementById("results").innerHTML = "";
+    }
+  </script>
+</body>
+</html>
